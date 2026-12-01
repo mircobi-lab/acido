@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 
+#include "MBStudioAccess.h"
 namespace ui = mbstudio::ui;
 namespace C = mbstudio::ui::colours;
 using namespace acido;
@@ -378,7 +379,7 @@ AcidoPanel::Ctl* AcidoPanel::makeCtl (P param, const juce::String& section, juce
             c->combo.addItemList (d.choiceList(), 1);
             c->combo.setTooltip (d.name);
             c->combo.onChange = [cp, show] { show ((float) (cp->combo.getSelectedId() - 1)); };
-            c->ca = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, d.key, c->combo);
+            c->ca = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, d.key, c->combo);
             break;
         case PType::T:
             c->kind = Kind::toggle;
@@ -387,7 +388,7 @@ AcidoPanel::Ctl* AcidoPanel::makeCtl (P param, const juce::String& section, juce
             c->button.setTooltip (d.name);
             c->button.getProperties().set ("ledColour", ledHex (param == RUN ? C::ledGreen : C::ledRed));
             c->button.onClick = [cp, show] { show (cp->button.getToggleState() ? 1.f : 0.f); };
-            c->ba = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.state, d.key, c->button);
+            c->ba = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.state, d.key, c->button);
             break;
         case PType::R:
         case PType::I:
@@ -400,7 +401,7 @@ AcidoPanel::Ctl* AcidoPanel::makeCtl (P param, const juce::String& section, juce
             c->slider.setTooltip (d.name);
             if (d.min < 0 && d.max > 0) c->slider.getProperties().set ("bipolar", true);
             c->slider.onValueChange = [cp, show] { show ((float) cp->slider.getValue()); };
-            c->sa = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.state, d.key, c->slider);
+            c->sa = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.state, d.key, c->slider);
             break;
     }
     mbstudio::midi::tag (c->comp(), d.key);
@@ -706,7 +707,12 @@ AcidoEditor::AcidoEditor (AcidoProcessor& p) : AudioProcessorEditor (p), proc (p
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) AcidoPanel::baseW / AcidoPanel::baseH);
     setResizeLimits (AcidoPanel::baseW / 2, AcidoPanel::baseH / 2, AcidoPanel::baseW * 2, AcidoPanel::baseH * 2);
-    setSize ((int) (AcidoPanel::baseW * .9), (int) (AcidoPanel::baseH * .9));
+    // si apre al 100%: ridotto al 90% il testo piu' piccolo scendeva sotto i 10 pt del Mac (regole Apple)
+    setSize (AcidoPanel::baseW, AcidoPanel::baseH);
+
+    // regole Apple: VoiceOver e Tab su tutti i controlli, menu standard nell'app Standalone del Mac
+    mbstudio::ui::makeAccessible (*this);
+    mbstudio::ui::installStandaloneMenu ("https://github.com/mircobi-lab/acido#readme");
 }
 
 AcidoEditor::~AcidoEditor() { setLookAndFeel (nullptr); }

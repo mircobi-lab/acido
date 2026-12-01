@@ -707,7 +707,8 @@ AcidoEditor::AcidoEditor (AcidoProcessor& p) : AudioProcessorEditor (p), proc (p
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) AcidoPanel::baseW / AcidoPanel::baseH);
     setResizeLimits (AcidoPanel::baseW / 2, AcidoPanel::baseH / 2, AcidoPanel::baseW * 2, AcidoPanel::baseH * 2);
-    setSize ((int) (AcidoPanel::baseW * .9), (int) (AcidoPanel::baseH * .9));
+    // si apre al 100%: ridotto al 90% il testo piu' piccolo scendeva sotto i 10 pt del Mac (regole Apple)
+    setSize (AcidoPanel::baseW, AcidoPanel::baseH);
 
     // regole Apple: VoiceOver e Tab su tutti i controlli, menu standard nell'app Standalone del Mac
     mbstudio::ui::makeAccessible (*this);

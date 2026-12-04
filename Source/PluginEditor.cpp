@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 
 #include "MBStudioAccess.h"
+#include "MBStudioLookAndFeel.h"
 namespace ui = mbstudio::ui;
 namespace C = mbstudio::ui::colours;
 using namespace acido;
@@ -570,7 +571,7 @@ void AcidoPanel::paint (juce::Graphics& g)
         const juce::String line2 = touched.isNotEmpty() ? touched + "  =  " + touchedValue : idle;
         g.setFont (ui::Fonts::label (14.f));
         g.setColour (C::print);
-        g.drawText (line2.toUpperCase(), in.withY (in.getY() + 34.f).withHeight (20.f), juce::Justification::centredLeft, true);
+        g.drawText (mbstudio::ui::upper (line2), in.withY (in.getY() + 34.f).withHeight (20.f), juce::Justification::centredLeft, true);
     }
 
     auto chipAt = [&] (float x, float y, const juce::String& t) { ui::paintChip (g, { x, y, ui::chipWidth (t, 16.f), 16.f }, t, 14.f); };

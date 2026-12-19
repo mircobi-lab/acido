@@ -541,6 +541,16 @@ void AcidoPanel::resized()
 void AcidoPanel::paint (juce::Graphics& g)
 {
     ui::paintChassis (g, getLocalBounds());
+    // livrea: linea in alto che ricorda lo strumento originale (rosso, arancio, giallo e bianco dei tasti dei passi della TR-808)
+    {
+        struct Part { juce::Colour c; float weight; };
+        const Part parts[] = { { juce::Colour (0xffd6262b), 1.f }, { juce::Colour (0xfff08a24), 1.f }, { juce::Colour (0xfff2d02b), 1.f }, { juce::Colour (0xfff1ede1), 1.f } };
+        const float w = (float) getWidth(), h = 4.f;
+        float total = 0.f, x = 0.f;
+        for (const auto& pt : parts) total += pt.weight;
+        for (const auto& pt : parts) { const float pw = w * pt.weight / total; g.setColour (pt.c); g.fillRect (x, 0.f, pw + 1.f, h); x += pw; }
+        g.setColour (juce::Colours::black.withAlpha (.6f)); g.fillRect (0.f, h, w, 1.f);
+    }
 
     // marchio e sottotitolo
     ui::paintBrand (g, { 18.f, 16.f, 310.f, 34.f }, "ACIDO");
